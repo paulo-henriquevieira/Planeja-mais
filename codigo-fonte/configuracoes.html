@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - Planeja+</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="img/logo-planeja.png" alt="Logo Planeja+">
+            </div>
+            <nav>
+                <ul class="sidebar-menu">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="transacoes.html">Transações</a></li>
+                    <li><a href="contas_cartoes.html">Contas e Cartões</a></li>
+                    <li><a href="dividas.html">Dívidas</a></li>
+                    <li><a href="metas.html">Metas</a></li>
+                    <li><a href="educacao_financeira.html">Educação Financeira</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-icons">
+                    <a href="perfil.html" title="Perfil">👤</a>
+                    <a href="configuracoes.html" title="Configurações" class="active">⚙️</a>
+                </div>
+                <div class="sidebar-copyright">
+                    Planeja+<br> Copyright 2025
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Configurações</h1>
+            </header>
+
+             <section class="content-section">
+                <div class="perfil-config-container"> 
+                     <div class="icon-grande">
+                         ⚙️
+                     </div>
+                     <a href="#" title="Funcionalidade não implementada">Gerenciar Categorias de Transações</a>
+                     <a href="#" title="Funcionalidade não implementada">Configurações de Notificações</a>
+                     <a href="#" title="Funcionalidade não implementada">Preferências de Moeda e Idioma</a>
+                     <a href="#" title="Funcionalidade não implementada">Exportar Dados</a>
+                     <a href="#" title="Funcionalidade não implementada">Autenticação em Dois Fatores</a>
+                     <a href="#" title="Funcionalidade não implementada">Termos de Serviço</a>
+                     <a href="#" title="Funcionalidade não implementada">Política de Privacidade</a>
+                 </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        
+        const CHAVE_SESSAO_USUARIO = 'planeja_usuario_logado';
+
+        function protegerPagina() {
+            if (!sessionStorage.getItem(CHAVE_SESSAO_USUARIO)) {
+                window.location.href = './index.html';
+            }
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            protegerPagina();
+        });
+    </script>
+</body>
+</html>

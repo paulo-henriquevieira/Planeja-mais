@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contas e Cartões - Planeja+</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="img/logo-planeja.png" alt="Logo Planeja+">
+            </div>
+            <nav>
+                <ul class="sidebar-menu">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="transacoes.html">Transações</a></li>
+                    <li><a href="contas_cartoes.html" class="active">Contas e Cartões</a></li>
+                    <li><a href="dividas.html">Dívidas</a></li>
+                    <li><a href="metas.html">Metas</a></li>
+                    <li><a href="educacao_financeira.html">Educação Financeira</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-icons">
+                    <a href="perfil.html" title="Perfil">👤</a>
+                    <a href="configuracoes.html" title="Configurações">⚙️</a>
+                </div>
+                <div class="sidebar-copyright">
+                    Planeja+<br> Copyright 2025
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+           
+            <section id="secao-contas-crud" class="content-section">
+                <header class="main-header" style="margin-bottom: 15px;">
+                    <h2>Minhas Contas</h2>
+                    <button class="btn-adicionar" id="btnAbrirModalAdicionarConta">+ Adicionar Conta</button>
+                </header>
+                <div id="listaContasContainer" class="lista-itens">
+                    <p class="empty-state">Nenhuma conta cadastrada.</p>
+                </div>
+            </section>
+
+            
+            <section id="secao-cartoes-visual" class="content-section">
+                 <header class="main-header" style="margin-bottom: 15px;">
+                    <h2>Meus Cartões</h2>
+                    <button class="btn-adicionar" disabled title="Funcionalidade não implementada nesta versão">+ Adicionar Cartão</button>
+                 </header>
+                 <div id="listaCartoesVisualContainer" class="lista-itens">
+                   
+                    <div class="item">
+                        <span>Cartão Nubank (Exemplo)</span>
+                        <span class="card-details-visual">Limite: R$ 5.000,00 | Fatura Atual: R$ 1.250,50</span>
+                    </div>
+                     <div class="item">
+                        <span>Cartão Inter (Exemplo)</span>
+                        <span class="card-details-visual">Limite: R$ 8.000,00 | Fatura Atual: R$ 340,00</span>
+                    </div>
+                 </div>
+            </section>
+
+            
+            <section class="conciliacao-bancaria content-section">
+                <h2>Conciliação Bancária</h2>
+                <p style="color: var(--cor-cinza-texto); margin-bottom: 15px;">Informe o saldo real de uma conta para manter tudo sincronizado (exemplo).</p>
+                <form id="formConciliacao" style="display: flex; align-items: flex-end; gap: 15px; flex-wrap: wrap;">
+                     <div class="form-group" style="flex-grow: 1; margin-bottom: 0; min-width: 200px;">
+                         <label for="selectContaConciliacao">Selecione a Conta:</label>
+                         <select id="selectContaConciliacao" name="selectContaConciliacao" required>
+                              <option value="">Selecione...</option>
+                              
+                         </select>
+                     </div>
+                     <div class="form-group" style="margin-bottom: 0;">
+                         <label for="saldoRealConciliacao">Saldo Real (R$):</label>
+                         <input type="number" step="0.01" id="saldoRealConciliacao" name="saldoRealConciliacao" placeholder="0.00" required style="width: 120px;">
+                     </div>
+                     <button type="submit" class="btn-principal" style="width: auto; padding: 10px 20px;">Conciliar</button>
+                </form>
+                <p id="infoResultadoConciliacao" style="font-size: 0.9em; color: var(--cor-cinza-texto); margin-top: 10px; min-height: 1.2em;">
+                    
+                </p>
+            </section>
+        </main>
+    </div>
+
+    
+    <div id="modalConta" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeContaModalBtn">&times;</span>
+            <h2 id="modalContaTitulo">Adicionar Nova Conta</h2>
+            <form id="formConta">
+                <input type="hidden" id="contaId">
+                <div class="form-group">
+                    <label for="contaNome">Nome da Conta:</label>
+                    <input type="text" id="contaNome" placeholder="Ex: Conta Corrente BB, Poupança Caixa" required>
+                </div>
+                <div class="form-group">
+                    <label for="contaTipo">Tipo de Conta:</label>
+                    <select id="contaTipo" required>
+                        <option value="">Selecione o tipo</option>
+                        <option value="Conta Corrente">Conta Corrente</option>
+                        <option value="Conta Poupança">Conta Poupança</option>
+                        <option value="Conta Investimento">Conta Investimento</option>
+                        <option value="Dinheiro">Dinheiro</option>
+                        
+                        <option value="Outra">Outra</option>
+                    </select>
+                </div>
+                 <div class="form-group">
+                    <label for="contaSaldoInicial">Saldo Inicial (R$):</label>
+                    <input type="number" step="0.01" id="contaSaldoInicial" placeholder="0.00" value="0.00" required>
+                 </div>
+                <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn-secundario" id="btnCancelarModalConta" style="width: auto;">Cancelar</button>
+                    <button type="submit" class="btn-principal" style="width: auto;">Salvar Conta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        
+        const CHAVE_SESSAO_USUARIO = 'planeja_usuario_logado';
+        const CHAVE_CONTAS = 'planeja_contas';
+
+        
+        const btnAbrirModalAdicionarConta = document.getElementById('btnAbrirModalAdicionarConta');
+        const modalConta = document.getElementById('modalConta');
+        const closeContaModalBtn = document.getElementById('closeContaModalBtn');
+        const btnCancelarModalConta = document.getElementById('btnCancelarModalConta');
+        const modalContaTitulo = document.getElementById('modalContaTitulo');
+        const formConta = document.getElementById('formConta');
+        const contaIdInput = document.getElementById('contaId');
+        const contaNomeInput = document.getElementById('contaNome');
+        const contaTipoInput = document.getElementById('contaTipo');
+        const contaSaldoInicialInput = document.getElementById('contaSaldoInicial');
+        const listaContasContainer = document.getElementById('listaContasContainer');
+
+        
+        const formConciliacao = document.getElementById('formConciliacao');
+        const selectContaConciliacao = document.getElementById('selectContaConciliacao');
+        const saldoRealConciliacaoInput = document.getElementById('saldoRealConciliacao');
+        const infoResultadoConciliacao = document.getElementById('infoResultadoConciliacao');
+        
+        
+        const listaCartoesVisualContainer = document.getElementById('listaCartoesVisualContainer');
+
+       
+        function formatarMoeda(valor) {
+            const numero = parseFloat(valor) || 0;
+            return numero.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function mostrarFeedback(mensagem, tipo = 'success') {
+            const feedbackAnterior = document.getElementById('feedback-temporario-planeja');
+            if (feedbackAnterior) feedbackAnterior.remove();
+            const divFeedback = document.createElement('div');
+            divFeedback.id = 'feedback-temporario-planeja';
+            divFeedback.textContent = mensagem;
+            divFeedback.style.backgroundColor = tipo === 'success' ? 'var(--cor-verde-receita)' : 'var(--cor-vermelho-despesa)';
+            document.body.appendChild(divFeedback);
+            setTimeout(() => {
+                if (divFeedback.parentNode) divFeedback.remove();
+            }, 3000);
+        }
+
+        function protegerPagina() {
+            if (!sessionStorage.getItem(CHAVE_SESSAO_USUARIO)) {
+                window.location.href = './index.html';
+            }
+        }
+
+        
+        function carregarContasDoStorage() {
+            const contasJson = localStorage.getItem(CHAVE_CONTAS);
+            return contasJson ? JSON.parse(contasJson) : [];
+        }
+
+        function salvarContasNoStorage(contas) {
+            localStorage.setItem(CHAVE_CONTAS, JSON.stringify(contas));
+           
+             window.dispatchEvent(new CustomEvent('contasAtualizadas'));
+        }
+
+        
+        function renderizarContas() {
+            listaContasContainer.innerHTML = '';
+            selectContaConciliacao.innerHTML = '<option value="">Selecione...</option>'; 
+            const contas = carregarContasDoStorage();
+
+            if (contas.length === 0) {
+                listaContasContainer.innerHTML = '<p class="empty-state">Nenhuma conta cadastrada.</p>';
+            } else {
+                contas.forEach(conta => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.classList.add('item');
+                    itemDiv.innerHTML = `
+                        <div>
+                            <span>${conta.nome} (${conta.tipo})</span>
+                            <span class="card-details">Saldo: ${formatarMoeda(conta.saldoInicial)}</span>
+                        </div>
+                        <div class="item-actions">
+                            <button onclick="abrirModalParaEditarConta(${conta.id})" class="edit-btn">Editar</button>
+                            <button onclick="excluirConta(${conta.id})" class="delete-btn">Excluir</button>
+                        </div>
+                    `;
+                    listaContasContainer.appendChild(itemDiv);
+
+                   
+                    const optionConciliacao = document.createElement('option');
+                    optionConciliacao.value = conta.id;
+                    optionConciliacao.textContent = `${conta.nome} (${conta.tipo})`;
+                    selectContaConciliacao.appendChild(optionConciliacao);
+                });
+            }
+        }
+        
+       
+        function renderizarCartoesExemplo() {
+            listaCartoesVisualContainer.innerHTML = ''; 
+            const cartoesExemplo = [
+                { nome: "Cartão Banco X (Exemplo)", limite: 7500.00, fatura: 1850.75 },
+                { nome: "Cartão Loja Y (Exemplo)", limite: 1200.00, fatura: 95.40 }
+            ];
+
+            if (cartoesExemplo.length === 0) {
+                listaCartoesVisualContainer.innerHTML = '<p class="empty-state">Nenhum cartão para exibir.</p>';
+            } else {
+                cartoesExemplo.forEach(cartao => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.classList.add('item');
+                    itemDiv.innerHTML = `
+                        <span>${cartao.nome}</span>
+                        <span class="card-details-visual">Limite: ${formatarMoeda(cartao.limite)} | Fatura Atual: ${formatarMoeda(cartao.fatura)}</span>
+                    `;
+                    listaCartoesVisualContainer.appendChild(itemDiv);
+                });
+            }
+        }
+
+
+        
+        function abrirModalParaAdicionarConta() {
+            formConta.reset();
+            contaIdInput.value = '';
+            contaSaldoInicialInput.value = '0.00';
+            modalContaTitulo.textContent = 'Adicionar Nova Conta';
+            modalConta.style.display = 'flex';
+        }
+
+        window.abrirModalParaEditarConta = function(id) { 
+            const contas = carregarContasDoStorage();
+            const conta = contas.find(c => c.id === id);
+            if (!conta) {
+                mostrarFeedback('Conta não encontrada.', 'error');
+                return;
+            }
+            formConta.reset();
+            contaIdInput.value = conta.id;
+            contaNomeInput.value = conta.nome;
+            contaTipoInput.value = conta.tipo;
+            contaSaldoInicialInput.value = conta.saldoInicial;
+            modalContaTitulo.textContent = 'Editar Conta';
+            modalConta.style.display = 'flex';
+        }
+
+        function fecharModalConta() {
+            modalConta.style.display = 'none';
+        }
+
+        
+        formConta.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const id = contaIdInput.value ? parseInt(contaIdInput.value) : null;
+            const nome = contaNomeInput.value.trim();
+            const tipo = contaTipoInput.value;
+            const saldoInicial = parseFloat(contaSaldoInicialInput.value);
+
+            if (!nome || !tipo || isNaN(saldoInicial)) {
+                mostrarFeedback('Por favor, preencha todos os campos corretamente.', 'error');
+                return;
+            }
+
+            let contas = carregarContasDoStorage();
+            if (id) { 
+                const index = contas.findIndex(c => c.id === id);
+                if (index > -1) {
+                    contas[index] = { id, nome, tipo, saldoInicial };
+                    mostrarFeedback('Conta atualizada com sucesso!', 'success');
+                } else {
+                    mostrarFeedback('Erro ao atualizar: Conta não encontrada.', 'error');
+                    fecharModalConta();
+                    return;
+                }
+            } else { 
+                const novaConta = { id: Date.now(), nome, tipo, saldoInicial };
+                contas.push(novaConta);
+                mostrarFeedback('Conta adicionada com sucesso!', 'success');
+            }
+            salvarContasNoStorage(contas);
+            renderizarContas();
+            fecharModalConta();
+        });
+
+        window.excluirConta = function(id) { 
+            if (confirm('Tem certeza que deseja excluir esta conta? As transações associadas a ela não serão excluídas, mas podem ficar sem uma conta de referência.')) {
+                let contas = carregarContasDoStorage();
+                contas = contas.filter(c => c.id !== id);
+                salvarContasNoStorage(contas);
+                renderizarContas();
+                mostrarFeedback('Conta excluída com sucesso.', 'success');
+            }
+        }
+        
+        
+        if(formConciliacao) {
+            formConciliacao.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const contaIdSelecionada = selectContaConciliacao.value;
+                const saldoRealInformado = parseFloat(saldoRealConciliacaoInput.value);
+
+                if (!contaIdSelecionada || isNaN(saldoRealInformado)) {
+                    mostrarFeedback('Selecione uma conta e informe um saldo real válido.', 'error');
+                    infoResultadoConciliacao.textContent = '';
+                    return;
+                }
+
+                const contas = carregarContasDoStorage();
+                const contaSelecionada = contas.find(c => c.id === parseInt(contaIdSelecionada));
+
+                if (!contaSelecionada) {
+                    mostrarFeedback('Conta selecionada não encontrada para conciliação.', 'error');
+                    infoResultadoConciliacao.textContent = '';
+                    return;
+                }
+
+            
+                const saldoCalculadoSistema = contaSelecionada.saldoInicial; 
+                const diferenca = saldoRealInformado - saldoCalculadoSistema;
+
+                infoResultadoConciliacao.innerHTML = `
+                    Saldo informado: <strong>${formatarMoeda(saldoRealInformado)}</strong><br>
+                    Saldo atual no sistema (exemplo): <strong>${formatarMoeda(saldoCalculadoSistema)}</strong><br>
+                    Diferença: <strong style="color: ${diferenca === 0 ? 'var(--cor-verde-receita)' : 'var(--cor-vermelho-despesa)'};">
+                        ${formatarMoeda(diferenca)}
+                    </strong>
+                `;
+                if (diferenca !== 0) {
+                     mostrarFeedback('Atenção: Há uma diferença na conciliação!', 'error');
+                } else {
+                     mostrarFeedback('Saldo conciliado com sucesso!', 'success');
+                }
+                
+            });
+        }
+
+
+        if (btnAbrirModalAdicionarConta) {
+            btnAbrirModalAdicionarConta.addEventListener('click', abrirModalParaAdicionarConta);
+        }
+        if (closeContaModalBtn) {
+            closeContaModalBtn.addEventListener('click', fecharModalConta);
+        }
+        if (btnCancelarModalConta) {
+            btnCancelarModalConta.addEventListener('click', fecharModalConta);
+        }
+        window.addEventListener('click', function(event) {
+            if (event.target === modalConta) {
+                fecharModalConta();
+            }
+        });
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            protegerPagina();
+            renderizarContas();
+            renderizarCartoesExemplo(); 
+        });
+    </script>
+</body>
+</html>

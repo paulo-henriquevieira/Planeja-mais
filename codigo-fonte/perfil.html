@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Perfil - Planeja+</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="img/logo-planeja.png" alt="Logo Planeja+">
+            </div>
+            <nav>
+                <ul class="sidebar-menu">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="transacoes.html">Transações</a></li>
+                    <li><a href="contas_cartoes.html">Contas e Cartões</a></li>
+                    <li><a href="dividas.html">Dívidas</a></li>
+                    <li><a href="metas.html">Metas</a></li>
+                    <li><a href="educacao_financeira.html">Educação Financeira</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-icons">
+                    <a href="perfil.html" title="Perfil" class="active">👤</a>
+                    <a href="configuracoes.html" title="Configurações">⚙️</a>
+                </div>
+                <div class="sidebar-copyright">
+                    Planeja+<br> Copyright 2025
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1 id="tituloPerfil">Meu Perfil</h1>
+            </header>
+
+            <section class="content-section">
+                <div class="perfil-config-container">
+                     <div class="icon-grande">
+                         👤
+                     </div>
+                     <h2 id="nomeUsuarioPerfil" style="font-size: 1.4em; margin-bottom: 5px; color: var(--cor-texto-padrao);">Nome do Usuário</h2>
+                     <p id="emailUsuarioPerfil" style="font-size: 1em; color: var(--cor-cinza-texto); margin-bottom: 25px;">email@usuario.com</p>
+
+                     <a href="#" title="Funcionalidade não implementada">Editar Dados do Usuário</a>
+                     <a href="#" title="Funcionalidade não implementada">Alterar Senha</a>
+                     <button id="btnLogout" class="btn-principal" style="background-color: var(--cor-vermelho-despesa); width: auto; padding: 10px 25px; margin-top: 20px;">Sair da Sessão</button>
+                 </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        
+        const CHAVE_SESSAO_USUARIO = 'planeja_usuario_logado';
+
+       
+        const nomeUsuarioPerfilEl = document.getElementById('nomeUsuarioPerfil');
+        const emailUsuarioPerfilEl = document.getElementById('emailUsuarioPerfil');
+        const btnLogout = document.getElementById('btnLogout');
+
+        function protegerPagina() {
+            if (!sessionStorage.getItem(CHAVE_SESSAO_USUARIO)) {
+                window.location.href = './index.html';
+            }
+        }
+
+        function carregarDadosUsuario() {
+            const usuarioLogadoJson = sessionStorage.getItem(CHAVE_SESSAO_USUARIO);
+            if (usuarioLogadoJson) {
+                const usuarioLogado = JSON.parse(usuarioLogadoJson);
+                if (nomeUsuarioPerfilEl) {
+                    nomeUsuarioPerfilEl.textContent = usuarioLogado.nome || "Usuário";
+                }
+                if (emailUsuarioPerfilEl) {
+                    emailUsuarioPerfilEl.textContent = usuarioLogado.email || "email@naoinformado.com";
+                }
+            }
+        }
+
+        function fazerLogout() {
+            sessionStorage.removeItem(CHAVE_SESSAO_USUARIO);
+            
+            window.location.href = './index.html';
+        }
+
+        // --- INICIALIZAÇÃO ---
+        document.addEventListener('DOMContentLoaded', function() {
+            protegerPagina();
+            carregarDadosUsuario();
+
+            if (btnLogout) {
+                btnLogout.addEventListener('click', fazerLogout);
+            }
+        });
+    </script>
+</body>
+</html>

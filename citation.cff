@@ -1,0 +1,38 @@
+PLANEJA+
+
+Análise e Desenvolvimento de Sistemas - PUC Minas
+
+Desenvolvimento de aplicação web front-end
+
+1º semestre/2025
+
+message: Please cite this software using these metadata.
+title: "planeja+"
+authors:
+  - family-names: "Everton Siqueira Gomes" 
+    given-names: "Jesiel"
+  - family-names: "de Oliveira Cândido Martins"
+    given-names: "Nycolle"
+  - family-names: "Henrique da Silva Santos Vieira"
+    given-names: "Paulo"
+  - family-names: "Dias Machado"
+    given-names: "Rafael"
+  - family-names: "Eduardo Jasper Furlan"
+    given-names: "Raphael"
+  - family-names: "Nilza Klitzke"
+    given-names: "Wally"
+  - name-suffix: "Dr"
+  - family-names: "Alberto Ferreira Gomes"
+  - given-names: "Luiz"
+  - affiliation: "PUC Minas" 
+
+keywords: 
+  - controle financeiro pessoal
+  - planejamento financeiro
+  - finanças
+  - investimentos e aplicações
+  - economias
+
+repository-code: "https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2025-1-e1-proj-web-t8-grupo-4-financas "
+version: 0.2.0
+date-released: 2025-06-08

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metas - Planeja+</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        
+        .metas-categorias-container {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-bottom: 30px;
+            gap: 20px; 
+            flex-wrap: wrap; 
+        }
+        .meta-categoria-card {
+            background-color: #f9f9f9; 
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            flex: 1; 
+            min-width: 150px; 
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .meta-categoria-card .icon-placeholder { 
+             font-size: 2.5em; 
+             color: var(--cor-laranja);
+             margin-bottom: 10px;
+             display: block;
+        }
+         .meta-categoria-card h3 {
+            font-size: 1.1em;
+            color: var(--cor-texto-padrao);
+            margin-bottom: 5px;
+        }
+        .gastos-relatorio-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px; 
+            flex-wrap: wrap; 
+        }
+        .gastos-relatorio-container > div {
+            flex: 1;
+            min-width: 250px; 
+        }
+        .gastos-relatorio-container h3 { 
+            font-size: 1.2em;
+            color: #555;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        .gastos-relatorio-container p {
+            margin-bottom: 8px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        .gastos-relatorio-container span { 
+             font-weight: bold;
+             color: var(--cor-texto-padrao);
+        }
+         .gastos-relatorio-container strong { 
+             color: var(--cor-verde-receita); 
+         }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="img/logo-planeja.png" alt="Logo Planeja+">
+            </div>
+            <nav>
+                <ul class="sidebar-menu">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="transacoes.html">Transações</a></li>
+                    <li><a href="contas_cartoes.html">Contas e Cartões</a></li>
+                    <li><a href="dividas.html">Dívidas</a></li>
+                    <li><a href="metas.html" class="active">Metas</a></li>
+                    <li><a href="educacao_financeira.html">Educação Financeira</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-icons">
+                    <a href="perfil.html" title="Perfil">👤</a>
+                    <a href="configuracoes.html" title="Configurações">⚙️</a>
+                </div>
+                <div class="sidebar-copyright">
+                    Planeja+<br> Copyright 2025
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Minhas Metas</h1>
+                 <button class="btn-adicionar" disabled title="Funcionalidade não implementada nesta versão">+ Nova Meta</button>
+            </header>
+
+            <section class="content-section">
+                <h2>Categorias Principais de Metas</h2>
+                 <div class="metas-categorias-container">
+                     <div class="meta-categoria-card">
+                         <span class="icon-placeholder">📉</span> 
+                         <h3>Reduzir Dívidas</h3>
+                         <p>Planeje como diminuir seus débitos.</p>
+                     </div>
+                      <div class="meta-categoria-card">
+                         <span class="icon-placeholder">💰</span> 
+                         <h3>Economizar Dinheiro</h3>
+                         <p>Crie o hábito de poupar para o futuro.</p>
+                     </div>
+                      <div class="meta-categoria-card">
+                         <span class="icon-placeholder">📈</span> 
+                         <h3>Começar a Investir</h3>
+                         <p>Faça seu dinheiro render mais.</p>
+                     </div>
+                 </div>
+            </section>
+
+            <section class="content-section">
+                 <h2>Gastos e Relatório (Exemplo)</h2>
+                 <div class="gastos-relatorio-container">
+                     <div>
+                         <h3>Seus Gastos Recentes</h3>
+                         <p>Mês anterior: <span>R$ 5.000,00</span></p>
+                         <p>Mês atual (até agora): <span>R$ 3.850,00</span></p>
+                         <p>Média diária (mês atual): <span>R$ 128,33</span></p>
+                     </div>
+                     <div>
+                        <h3>Relatório de Economia</h3>
+                        <p>Você reduziu seus gastos em <strong>R$ 1.150,00</strong> em relação ao total do mês anterior (proporcionalmente).</p>
+                        <p>Se continuar assim, poderá economizar cerca de <strong>R$ 1.500,00</strong> este mês!</p>
+                        <p>Com essa economia, você pode direcionar <strong>R$ 500,00</strong> para sua meta de viagem e <strong>R$ 1.000,00</strong> para investimentos.</p>
+                     </div>
+                 </div>
+            </section>
+
+            <section class="lista-itens content-section">
+                <h2>Minhas Metas Específicas</h2>
+                <div class="empty-state">
+                     <p>Nenhuma meta específica definida ainda. Clique em "+ Nova Meta" para começar a planejar seus objetivos!</p>
+                 </div>
+               
+
+            </section>
+        </main>
+    </div>
+
+    <script>
+       
+        const CHAVE_SESSAO_USUARIO = 'planeja_usuario_logado';
+
+        function protegerPagina() {
+            if (!sessionStorage.getItem(CHAVE_SESSAO_USUARIO)) {
+                window.location.href = './index.html';
+            }
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            protegerPagina();
+        
+        });
+    </script>
+</body>
+</html>

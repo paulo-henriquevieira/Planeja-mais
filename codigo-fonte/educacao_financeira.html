@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educação Financeira - Planeja+</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="img/logo-planeja.png" alt="Logo Planeja+">
+            </div>
+            <nav>
+                <ul class="sidebar-menu">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="transacoes.html">Transações</a></li>
+                    <li><a href="contas_cartoes.html">Contas e Cartões</a></li>
+                    <li><a href="dividas.html">Dívidas</a></li>
+                    <li><a href="metas.html">Metas</a></li>
+                    <li><a href="educacao_financeira.html" class="active">Educação Financeira</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-icons">
+                    <a href="perfil.html" title="Perfil">👤</a>
+                    <a href="configuracoes.html" title="Configurações">⚙️</a>
+                </div>
+                <div class="sidebar-copyright">
+                    Planeja+<br> Copyright 2025
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Educação Financeira</h1>
+            </header>
+
+            <section class="content-section">
+                <h2>Trilha de Aprendizado</h2>
+                <div class="trilha-grid">
+                    <div class="trilha-item">
+                        <span class="icon-placeholder">🎬</span>
+                        <h3>Vídeos Educativos</h3>
+                        <p>Aprenda com conteúdos visuais e dinâmicos sobre finanças.</p>
+                        <button class="btn-secundario" style="width: auto; margin-top: 10px;" disabled title="Conteúdo em breve">Acessar Vídeos</button>
+                    </div>
+                     <div class="trilha-item">
+                        <span class="icon-placeholder">📖</span>
+                        <h3>Artigos e Guias</h3>
+                         <p>Aprofunde seus conhecimentos com leituras selecionadas.</p>
+                         <button class="btn-secundario" style="width: auto; margin-top: 10px;" disabled title="Conteúdo em breve">Ler Artigos</button>
+                    </div>
+                     <div class="trilha-item">
+                        <span class="icon-placeholder">💡</span> <!-- Alterado ícone para Quiz/Dicas -->
+                        <h3>Dicas Rápidas e Quiz</h3>
+                         <p>Teste seus conhecimentos e receba dicas valiosas.</p>
+                         <button class="btn-secundario" style="width: auto; margin-top: 10px;" disabled title="Conteúdo em breve">Ver Dicas/Quiz</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-section">
+                 <h2>Dúvidas Recorrentes</h2>
+                 <div class="duvidas-colunas">
+                    <ul>
+                        <li><a href="#" title="Saiba mais sobre gastos fixos e dívidas">Gastos fixos e Dívidas</a></li>
+                        <li><a href="#" title="Entenda liquidez e rentabilidade">Liquidez e Rentabilidade</a></li>
+                        <li><a href="#" title="Descubra seu perfil de investidor">Perfil do investidor</a></li>
+                        <li><a href="#" title="Conheça o papel do FGC">Papel do FGC</a></li>
+                        <li><a href="#" title="Aprenda sobre diversificação de ativos">Diversificação de ativos</a></li>
+                    </ul>
+                     <ul>
+                        <li><a href="#" title="Principais causas do endividamento">Causas do endividamento</a></li>
+                        <li><a href="#" title="Quando procurar um consultor financeiro">Consultor financeiro</a></li>
+                        <li><a href="#" title="O que são dividendos?">Dividendos</a></li>
+                        <li><a href="#" title="Os perigos do uso inadequado do cartão de crédito">Perigos do cartão de crédito</a></li>
+                        <li><a href="#" title="Diferenças entre Renda Fixa e Renda Variável">Renda Fixa x Renda Variável</a></li>
+                    </ul>
+                     <ul>
+                        <li><a href="#" title="Como montar sua reserva de emergência">Reserva de emergência</a></li>
+                        <li><a href="#" title="Conheça diferentes tipos de investimentos">Tipos de investimentos</a></li>
+                        <li><a href="#" title="Entenda juros simples e compostos">Juros simples x Juros compostos</a></li>
+                        <li><a href="#" title="Como funciona o score de crédito">Score de crédito</a></li>
+                        <li><a href="#" title="O que são fundos de investimento">Fundos de investimento</a></li>
+                    </ul>
+                </div>
+             </section>
+        </main>
+    </div>
+    <script>
+        
+        const CHAVE_SESSAO_USUARIO = 'planeja_usuario_logado';
+
+        function protegerPagina() {
+            if (!sessionStorage.getItem(CHAVE_SESSAO_USUARIO)) {
+                window.location.href = './index.html';
+            }
+        }
+
+       
+        document.addEventListener('DOMContentLoaded', function() {
+            protegerPagina();
+        });
+    </script>
+</body>
+</html>
+

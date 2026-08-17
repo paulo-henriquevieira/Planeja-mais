@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Planeja+</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="img/logo-planeja.png" alt="Logo Planeja+">
+            </div>
+            <nav>
+                <ul class="sidebar-menu">
+                    <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                    <li><a href="transacoes.html">Transações</a></li>
+                    <li><a href="contas_cartoes.html">Contas e Cartões</a></li>
+                    <li><a href="dividas.html">Dívidas</a></li>
+                    <li><a href="metas.html">Metas</a></li>
+                    <li><a href="educacao_financeira.html">Educação Financeira</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-icons">
+                    <a href="perfil.html" title="Perfil">👤</a>
+                    <a href="configuracoes.html" title="Configurações">⚙️</a>
+                </div>
+                <div class="sidebar-copyright">
+                    Planeja+<br> Copyright 2025
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1 id="dashboardTitulo">Dashboard</h1>
+                
+            </header>
+
+            
+            <div class="dashboard-cards-container">
+                <div class="dashboard-card">
+                    <h3>Saldo do Dia (Hoje)</h3>
+                    <p id="saldoDia" class="valor-positivo">R$ 0,00</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Saldo do Mês (Atual)</h3>
+                    <p id="saldoMes" class="valor-positivo">R$ 0,00</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Entradas do Mês</h3>
+                    <p id="totalEntradasMes" class="valor-positivo">R$ 0,00</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Saídas do Mês</h3>
+                    <p id="totalSaidasMes" class="valor-negativo">R$ 0,00</p>
+                </div>
+            </div>
+
+            
+            <section class="content-section">
+                <h2 id="tituloGraficoFluxoCaixa">Fluxo de Caixa Diário do Mês</h2>
+                <div class="grafico-container">
+                    <canvas id="graficoFluxoCaixa"></canvas>
+                </div>
+            </section>
+
+            
+            <div class="dashboard-grid" style="display: flex; flex-wrap: wrap; gap: 20px;">
+                 <div class="chart-container" style="flex: 1; min-width: 300px;">
+                    <h2>Resumo Despesas (Mês Atual vs Anterior)</h2>
+                    <div class="chart-placeholder" style="height: 200px; display:flex; align-items:center; justify-content:center; background-color:#e9ecef; border-radius:4px;">Exemplo Gráfico Pizza</div>
+                    <div style="text-align: center; margin-top: 10px; font-size: 0.9em;">
+                        <span>Legenda: Mês Atual / Mês Anterior</span>
+                    </div>
+                </div>
+
+                <div class="chart-container" style="flex: 1; min-width: 300px;">
+                     <h2>Despesas x Orçamento (%)</h2>
+                     <div class="chart-placeholder" style="height: 200px; display:flex; align-items:center; justify-content:center; background-color:#e9ecef; border-radius:4px;">Exemplo Gráfico Gauge</div>
+                     <div style="text-align: center; margin-top: 10px; font-size: 0.9em;">
+                        <span>Legenda: Orçamento / Despesa</span>
+                    </div>
+                </div>
+            </div>
+             <section class="content-section" style="margin-top: 20px;">
+                <h2>Categorias de Despesas (Exemplo)</h2>
+                <div class="grafico-container" style="height: 300px;">
+                    <canvas id="graficoCategoriasExemplo"></canvas>
+                </div>
+            </section>
+
+
+        </main>
+    </div>
+
+    <script>
+        
+        const CHAVE_SESSAO_USUARIO = 'planeja_usuario_logado';
+        const CHAVE_TRANSACOES = 'planeja_transacoes';
+
+
+        const saldoDiaEl = document.getElementById('saldoDia');
+        const saldoMesEl = document.getElementById('saldoMes');
+        const totalEntradasMesEl = document.getElementById('totalEntradasMes');
+        const totalSaidasMesEl = document.getElementById('totalSaidasMes');
+        const tituloGraficoFluxoCaixaEl = document.getElementById('tituloGraficoFluxoCaixa');
+        const canvasFluxoCaixa = document.getElementById('graficoFluxoCaixa');
+        const canvasCategoriasExemplo = document.getElementById('graficoCategoriasExemplo');
+        let graficoFluxoCaixaChart = null; 
+        let graficoCategoriasChart = null;
+
+
+        function formatarMoeda(value) {
+            const numero = parseFloat(value) || 0;
+            return numero.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function protegerPagina() {
+            if (!sessionStorage.getItem(CHAVE_SESSAO_USUARIO)) {
+                window.location.href = './index.html';
+            }
+        }
+        
+        function carregarTransacoesDoStorage() {
+            const transacoesJson = localStorage.getItem(CHAVE_TRANSACOES);
+            return transacoesJson ? JSON.parse(transacoesJson) : [];
+        }
+
+        
+        function atualizarDashboard() {
+            const todasTransacoes = carregarTransacoesDoStorage();
+            const hoje = new Date();
+            const anoCorrente = hoje.getFullYear();
+            const mesCorrente = hoje.getMonth(); 
+            const diaDeHoje = hoje.getDate();
+
+            let totalEntradasMes = 0;
+            let totalDespesasMes = 0;
+            let saldoHojeCalculado = 0;
+
+            const transacoesDoMesCorrente = todasTransacoes.filter(t => {
+                const dataTransacao = new Date(t.data + 'T00:00:00'); 
+                return dataTransacao.getFullYear() === anoCorrente && dataTransacao.getMonth() === mesCorrente;
+            });
+
+            transacoesDoMesCorrente.forEach(t => {
+                const dataTransacao = new Date(t.data + 'T00:00:00');
+                const valor = parseFloat(t.valor) || 0;
+
+                if (t.tipo === 'receita') {
+                    totalEntradasMes += valor;
+                    if (dataTransacao.getDate() === diaDeHoje) {
+                        saldoHojeCalculado += valor;
+                    }
+                } else if (t.tipo === 'despesa') {
+                    totalDespesasMes += valor;
+                    if (dataTransacao.getDate() === diaDeHoje) {
+                        saldoHojeCalculado -= valor;
+                    }
+                }
+            });
+
+            const saldoAtualMes = totalEntradasMes - totalDespesasMes;
+
+            // Atualiza Cards
+            if (saldoDiaEl) {
+                saldoDiaEl.textContent = formatarMoeda(saldoHojeCalculado);
+                saldoDiaEl.className = saldoHojeCalculado >= 0 ? 'valor-positivo' : 'valor-negativo';
+            }
+            if (saldoMesEl) {
+                saldoMesEl.textContent = formatarMoeda(saldoAtualMes);
+                saldoMesEl.className = saldoAtualMes >= 0 ? 'valor-positivo' : 'valor-negativo';
+            }
+            if (totalEntradasMesEl) totalEntradasMesEl.textContent = formatarMoeda(totalEntradasMes);
+            if (totalSaidasMesEl) totalSaidasMesEl.textContent = formatarMoeda(totalDespesasMes);
+
+            
+            const diasNoMes = new Date(anoCorrente, mesCorrente + 1, 0).getDate();
+            const labelsGrafico = Array.from({ length: diasNoMes }, (_, i) => i + 1); 
+            const dadosSaldoLiquidoDiario = Array(diasNoMes).fill(0);
+
+            transacoesDoMesCorrente.forEach(t => {
+                const dataTransacao = new Date(t.data + 'T00:00:00');
+                const diaDoMesTransacao = dataTransacao.getDate() - 1; 
+                const valor = parseFloat(t.valor) || 0;
+                if (diaDoMesTransacao >= 0 && diaDoMesTransacao < diasNoMes) {
+                    if (t.tipo === 'receita') {
+                        dadosSaldoLiquidoDiario[diaDoMesTransacao] += valor;
+                    } else if (t.tipo === 'despesa') {
+                        dadosSaldoLiquidoDiario[diaDoMesTransacao] -= valor;
+                    }
+                }
+            });
+            
+            const nomeMesDisplay = hoje.toLocaleString('pt-BR', { month: 'long' });
+            if(tituloGraficoFluxoCaixaEl) {
+                 tituloGraficoFluxoCaixaEl.textContent = `Fluxo de Caixa Diário - ${nomeMesDisplay.charAt(0).toUpperCase() + nomeMesDisplay.slice(1)}/${anoCorrente}`;
+            }
+
+            
+            if (canvasFluxoCaixa) {
+                if (graficoFluxoCaixaChart) {
+                    graficoFluxoCaixaChart.destroy();
+                }
+                graficoFluxoCaixaChart = new Chart(canvasFluxoCaixa, {
+                    type: 'bar',
+                    data: {
+                        labels: labelsGrafico,
+                        datasets: [{
+                            label: 'Saldo Líquido do Dia',
+                            data: dadosSaldoLiquidoDiario,
+                            backgroundColor: dadosSaldoLiquidoDiario.map(saldo => saldo >= 0 ? 'rgba(75, 192, 192, 0.7)' : 'rgba(255, 99, 132, 0.7)'),
+                            borderColor: dadosSaldoLiquidoDiario.map(saldo => saldo >= 0 ? 'rgba(75, 192, 192, 1)' : 'rgba(255, 99, 132, 1)'),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { callback: value => formatarMoeda(value) }
+                            },
+                            x: { title: { display: true, text: 'Dia do Mês' } }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: context => formatarMoeda(context.raw) } }
+                        }
+                    }
+                });
+            }
+            
+            
+            if (canvasCategoriasExemplo) {
+                if (graficoCategoriasChart) {
+                    graficoCategoriasChart.destroy();
+                }
+                
+                let despesasPorCategoria = {};
+                transacoesDoMesCorrente.forEach(t => {
+                    if (t.tipo === 'despesa') {
+                        const categoria = t.categoria || 'Outras Despesas';
+                        const valor = parseFloat(t.valor) || 0;
+                        despesasPorCategoria[categoria] = (despesasPorCategoria[categoria] || 0) + valor;
+                    }
+                });
+
+                const labelsCategorias = Object.keys(despesasPorCategoria);
+                const dadosCategorias = Object.values(despesasPorCategoria);
+                
+                
+                const dataToShow = labelsCategorias.length > 0 ? 
+                    { labels: labelsCategorias, data: dadosCategorias } : 
+                    { labels: ['Alimentação (Ex)', 'Transporte (Ex)', 'Lazer (Ex)'], data: [300, 150, 100] };
+
+
+                graficoCategoriasChart = new Chart(canvasCategoriasExemplo, {
+                    type: 'doughnut',
+                    data: {
+                        labels: dataToShow.labels,
+                        datasets: [{
+                            label: 'Despesas por Categoria',
+                            data: dataToShow.data,
+                            backgroundColor: [ 
+                                'rgba(255, 99, 132, 0.7)', 
+                                'rgba(54, 162, 235, 0.7)', 
+                                'rgba(255, 206, 86, 0.7)', 
+                                'rgba(75, 192, 192, 0.7)', 
+                                'rgba(153, 102, 255, 0.7)',
+                                'rgba(255, 159, 64, 0.7)'  
+                            ],
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: { callbacks: { label: context => `${context.label}: ${formatarMoeda(context.raw)}` } }
+                        }
+                    }
+                });
+            }
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            protegerPagina();
+            atualizarDashboard();
+
+            
+            window.addEventListener('transacaoAtualizada', function() {
+                console.log('Dashboard: Evento transacaoAtualizada recebido. Atualizando...');
+                atualizarDashboard();
+            });
+            
+            window.addEventListener('contasAtualizadas', function() {
+                console.log('Dashboard: Evento contasAtualizadas recebido.');
+               
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Planeja+</title>
+    <link rel="stylesheet" href="styles.css">
+    
+</head>
+<body>
+    <div class="auth-container">
+        <header>
+            <img src="img/logo-planeja.png" alt="Logo Planeja+" class="auth-logo">
+        </header>
+        <main>
+            <div class="auth-box">
+                <h1>Login</h1>
+                <p>Bem-vindo! Aqui, o controle está em suas mãos. Gerencie com facilidade e eficiência.</p>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" name="email" placeholder="Seu e-mail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" name="senha" placeholder="Sua senha" required>
+                    </div>
+                    <button type="submit" class="btn-principal">Entrar</button>
+                </form>
+                <div class="auth-links">
+                    <a href="03_recuperar_senha.html">Esqueci minha senha</a>
+                    <a href="02_cadastro.html">Criar nova conta</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        
+        const CHAVE_USUARIOS = 'planeja_usuarios';
+        
+        const CHAVE_SESSAO_USUARIO = 'planeja_usuario_logado';
+
+        const loginForm = document.getElementById('loginForm');
+
+        
+        function mostrarFeedback(mensagem, tipo = 'success') {
+            const feedbackAnterior = document.getElementById('feedback-temporario-planeja');
+            if (feedbackAnterior) {
+                feedbackAnterior.remove();
+            }
+
+            const divFeedback = document.createElement('div');
+            divFeedback.id = 'feedback-temporario-planeja';
+            divFeedback.textContent = mensagem;
+            divFeedback.style.backgroundColor = tipo === 'success' ? 'var(--cor-verde-receita)' : 'var(--cor-vermelho-despesa)';
+            
+            document.body.appendChild(divFeedback);
+            setTimeout(() => {
+                if (divFeedback.parentNode) {
+                    divFeedback.remove();
+                }
+            }, 3000);
+        }
+
+        if (loginForm) {
+            loginForm.addEventListener('submit', function(event) {
+                event.preventDefault(); 
+
+                const emailInput = document.getElementById('email');
+                const senhaInput = document.getElementById('senha');
+
+                const email = emailInput.value.trim();
+                const senha = senhaInput.value; 
+
+                if (!email || !senha) {
+                    mostrarFeedback('Por favor, preencha e-mail e senha.', 'error');
+                    return;
+                }
+
+                const usuarios = JSON.parse(localStorage.getItem(CHAVE_USUARIOS)) || [];
+                const usuarioEncontrado = usuarios.find(user => user.email === email && user.senha === senha);
+
+                if (usuarioEncontrado) {
+                    mostrarFeedback('Login realizado com sucesso! Bem-vindo(a), ' + usuarioEncontrado.nome + '!', 'success');
+                    sessionStorage.setItem(CHAVE_SESSAO_USUARIO, JSON.stringify(usuarioEncontrado));
+                    
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                } else {
+                    mostrarFeedback('E-mail ou senha inválidos.', 'error');
+                    senhaInput.value = ''; 
+                }
+            });
+        }
+
+       
+
+    </script>
+</body>
+</html>
+

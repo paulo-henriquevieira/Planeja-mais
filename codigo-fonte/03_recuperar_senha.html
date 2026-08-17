@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Senha - Planeja+</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="auth-container">
+        <header>
+            <img src="img/logo-planeja.png" alt="Logo Planeja+" class="auth-logo">
+        </header>
+        <main>
+            <div class="auth-box">
+                <h2>Recuperar Senha</h2>
+                <p>Digite seu e-mail abaixo para receber as instruções de recuperação de senha.</p>
+                <form id="recuperarForm">
+                    <div class="form-group">
+                        <label for="email_recuperacao">E-mail</label>
+                        <input type="email" id="email_recuperacao" name="email_recuperacao" placeholder="Seu e-mail cadastrado" required>
+                    </div>
+                    <button type="submit" class="btn-principal">Enviar Instruções</button>
+                </form>
+                <div class="auth-links">
+                     <a href="index.html">Voltar para Login</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        
+        const CHAVE_USUARIOS = 'planeja_usuarios';
+        const recuperarForm = document.getElementById('recuperarForm');
+
+        
+        function mostrarFeedback(mensagem, tipo = 'success') {
+            const feedbackAnterior = document.getElementById('feedback-temporario-planeja');
+            if (feedbackAnterior) {
+                feedbackAnterior.remove();
+            }
+
+            const divFeedback = document.createElement('div');
+            divFeedback.id = 'feedback-temporario-planeja';
+            divFeedback.textContent = mensagem;
+            divFeedback.style.backgroundColor = tipo === 'success' ? 'var(--cor-verde-receita)' : 'var(--cor-vermelho-despesa)';
+            
+            document.body.appendChild(divFeedback);
+            setTimeout(() => {
+                if (divFeedback.parentNode) {
+                    divFeedback.remove();
+                }
+            }, 3500); 
+        }
+
+        if (recuperarForm) {
+            recuperarForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const emailRecuperacaoInput = document.getElementById('email_recuperacao');
+                const email = emailRecuperacaoInput.value.trim();
+
+                if (!email) {
+                    mostrarFeedback('Por favor, informe o seu e-mail.', 'error');
+                    return;
+                }
+                 if (!email.includes('@') || !email.includes('.')) {
+                    mostrarFeedback('Por favor, insira um e-mail válido.', 'error');
+                    return;
+                }
+
+                
+                const usuarios = JSON.parse(localStorage.getItem(CHAVE_USUARIOS)) || [];
+                const usuarioExistente = usuarios.find(user => user.email === email);
+
+                if (usuarioExistente) {
+                   
+                    mostrarFeedback('Se este e-mail estiver cadastrado, você receberá as instruções para recuperar sua senha em breve.', 'success');
+                } else {
+                  
+                    mostrarFeedback('Se este e-mail estiver cadastrado, você receberá as instruções para recuperar sua senha em breve.', 'success');
+                }
+                recuperarForm.reset(); 
+            });
+        }
+    </script>
+</body>
+</html>

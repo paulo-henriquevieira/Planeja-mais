@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transações - Planeja+</title>
+    <link rel="stylesheet" href="styles.css">
+    
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="img/logo-planeja.png" alt="Logo Planeja+">
+            </div>
+            <nav>
+                <ul class="sidebar-menu">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="transacoes.html" class="active">Transações</a></li>
+                    <li><a href="contas_cartoes.html">Contas e Cartões</a></li>
+                    <li><a href="dividas.html">Dívidas</a></li>
+                    <li><a href="metas.html">Metas</a></li>
+                    <li><a href="educacao_financeira.html">Educação Financeira</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-icons">
+                    <a href="perfil.html" title="Perfil">👤</a>
+                    <a href="configuracoes.html" title="Configurações">⚙️</a>
+                </div>
+                <div class="sidebar-copyright">
+                    Planeja+<br> Copyright 2025
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Minhas Transações</h1>
+                <button class="btn-adicionar" id="btnAbrirModalAdicionarTransacao">+ Nova Transação</button>
+            </header>
+
+            <section class="content-section">
+                <h2 id="tituloListaTransacoes">Transações do Mês</h2>
+                <div id="filtrosContainer" style="margin-bottom: 15px; display: flex; gap: 10px; align-items: flex-end;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="filtroMesAno">Mês/Ano:</label>
+                        <input type="month" id="filtroMesAno" name="filtroMesAno">
+                    </div>
+                    <button type="button" id="btnAplicarFiltro" class="btn-principal" style="width: auto; padding: 10px 15px;">Filtrar</button>
+                    <button type="button" id="btnLimparFiltro" class="btn-secundario" style="width: auto; padding: 10px 15px;">Limpar Filtro</button>
+                </div>
+                <div id="listaTransacoesContainer">
+                    
+                    <p class="empty-state">Nenhuma transação registrada para o período selecionado.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    
+    <div id="modalTransacao" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeTransacaoModalBtn">&times;</span>
+            <h2 id="modalTransacaoTitulo">Adicionar Nova Transação</h2>
+            <form id="formTransacao">
+                <input type="hidden" id="transacaoId">
+                <div class="form-group">
+                    <label for="transacaoDescricao">Descrição:</label>
+                    <input type="text" id="transacaoDescricao" placeholder="Ex: Supermercado, Salário" required>
+                </div>
+                <div class="form-group">
+                    <label for="transacaoValor">Valor (R$):</label>
+                    <input type="number" step="0.01" id="transacaoValor" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label for="transacaoTipo">Tipo:</label>
+                    <select id="transacaoTipo" required>
+                        <option value="despesa">Despesa</option>
+                        <option value="receita">Receita</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="transacaoData">Data:</label>
+                    <input type="date" id="transacaoData" required>
+                </div>
+                <div class="form-group">
+                    <label for="transacaoCategoria">Categoria:</label>
+                    <select id="transacaoCategoria" required>
+                        <option value="">Selecione</option>
+                        <option value="Alimentação">Alimentação</option>
+                        <option value="Transporte">Transporte</option>
+                        <option value="Moradia">Moradia</option>
+                        <option value="Lazer">Lazer</option>
+                        <option value="Saúde">Saúde</option>
+                        <option value="Educação">Educação</option>
+                        <option value="Salário">Salário</option>
+                        <option value="Investimentos">Investimentos</option>
+                        <option value="Outras Receitas">Outras Receitas</option>
+                        <option value="Outras Despesas">Outras Despesas</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="transacaoConta">Conta/Cartão (Origem/Destino):</label>
+                    <select id="transacaoConta" required>
+                        <option value="">Selecione</option>
+                        
+                    </select>
+                </div>
+                <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn-secundario" id="btnCancelarModalTransacao" style="width: auto;">Cancelar</button>
+                    <button type="submit" class="btn-principal" style="width: auto;">Salvar Transação</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        
+        const CHAVE_SESSAO_USUARIO = 'planeja_usuario_logado';
+        const CHAVE_TRANSACOES = 'planeja_transacoes';
+        const CHAVE_CONTAS = 'planeja_contas'; 
+
+        
+        const btnAbrirModalAdicionarTransacao = document.getElementById('btnAbrirModalAdicionarTransacao');
+        const modalTransacao = document.getElementById('modalTransacao');
+        const closeTransacaoModalBtn = document.getElementById('closeTransacaoModalBtn');
+        const btnCancelarModalTransacao = document.getElementById('btnCancelarModalTransacao');
+        const modalTransacaoTitulo = document.getElementById('modalTransacaoTitulo');
+        const formTransacao = document.getElementById('formTransacao');
+        const transacaoIdInput = document.getElementById('transacaoId');
+        const transacaoDescricaoInput = document.getElementById('transacaoDescricao');
+        const transacaoValorInput = document.getElementById('transacaoValor');
+        const transacaoTipoInput = document.getElementById('transacaoTipo');
+        const transacaoDataInput = document.getElementById('transacaoData');
+        const transacaoCategoriaInput = document.getElementById('transacaoCategoria');
+        const transacaoContaInput = document.getElementById('transacaoConta');
+        const listaTransacoesContainer = document.getElementById('listaTransacoesContainer');
+        const tituloListaTransacoes = document.getElementById('tituloListaTransacoes');
+        const filtroMesAnoInput = document.getElementById('filtroMesAno');
+        const btnAplicarFiltro = document.getElementById('btnAplicarFiltro');
+        const btnLimparFiltro = document.getElementById('btnLimparFiltro');
+
+        
+        function formatarMoeda(valor) {
+            const numero = parseFloat(valor) || 0;
+            return numero.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function formatarDataParaExibicao(dataString) { 
+            if (!dataString) return '';
+            const partes = dataString.split('-');
+            if (partes.length === 3) {
+                return `${partes[2]}/${partes[1]}/${partes[0]}`;
+            }
+            return dataString;
+        }
+        
+        function formatarDataParaInput(dataString) { 
+            if (!dataString) return '';
+            if (dataString.includes('/')) {
+                const partes = dataString.split('/');
+                if (partes.length === 3) {
+                    return `${partes[2]}-${partes[1]}-${partes[0]}`;
+                }
+            }
+            return dataString; 
+        }
+
+
+        function mostrarFeedback(mensagem, tipo = 'success') {
+            const feedbackAnterior = document.getElementById('feedback-temporario-planeja');
+            if (feedbackAnterior) {
+                feedbackAnterior.remove();
+            }
+            const divFeedback = document.createElement('div');
+            divFeedback.id = 'feedback-temporario-planeja';
+            divFeedback.textContent = mensagem;
+            divFeedback.style.backgroundColor = tipo === 'success' ? 'var(--cor-verde-receita)' : 'var(--cor-vermelho-despesa)';
+            document.body.appendChild(divFeedback);
+            setTimeout(() => {
+                if (divFeedback.parentNode) divFeedback.remove();
+            }, 3000);
+        }
+
+        function protegerPagina() {
+            if (!sessionStorage.getItem(CHAVE_SESSAO_USUARIO)) {
+                
+                window.location.href = './index.html'; 
+            }
+        }
+
+        
+        function carregarTransacoesDoStorage() {
+            const transacoesJson = localStorage.getItem(CHAVE_TRANSACOES);
+            return transacoesJson ? JSON.parse(transacoesJson) : [];
+        }
+
+        function salvarTransacoesNoStorage(transacoes) {
+            localStorage.setItem(CHAVE_TRANSACOES, JSON.stringify(transacoes));
+            window.dispatchEvent(new CustomEvent('transacaoAtualizada')); 
+        }
+        
+        function carregarContasParaSelect() {
+            const contas = JSON.parse(localStorage.getItem(CHAVE_CONTAS)) || [];
+            transacaoContaInput.innerHTML = '<option value="">Selecione</option>'; 
+            contas.forEach(conta => {
+                if (conta.tipo !== 'Cartão') { 
+                    const option = document.createElement('option');
+                    option.value = conta.nome; 
+                    option.textContent = `${conta.nome} (${conta.tipo})`;
+                    transacaoContaInput.appendChild(option);
+                }
+            });
+            
+            const dinheiroOption = document.createElement('option');
+            dinheiroOption.value = "Dinheiro";
+            dinheiroOption.textContent = "Dinheiro";
+            transacaoContaInput.appendChild(dinheiroOption);
+        }
+
+
+        
+        function renderizarTransacoes(filtroMesAno = null) {
+            listaTransacoesContainer.innerHTML = '';
+            let transacoes = carregarTransacoesDoStorage();
+
+            const dataFiltro = filtroMesAno ? new Date(filtroMesAno + '-01T00:00:00') : new Date();
+            const anoFiltro = dataFiltro.getFullYear();
+            const mesFiltro = dataFiltro.getMonth();
+
+            const nomeMes = dataFiltro.toLocaleString('pt-BR', { month: 'long' });
+            tituloListaTransacoes.textContent = `Transações de ${nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1)}/${anoFiltro}`;
+
+            const transacoesFiltradas = transacoes.filter(t => {
+                const dataTransacao = new Date(t.data + 'T00:00:00'); 
+                return dataTransacao.getFullYear() === anoFiltro && dataTransacao.getMonth() === mesFiltro;
+            });
+
+            if (transacoesFiltradas.length === 0) {
+                listaTransacoesContainer.innerHTML = '<p class="empty-state">Nenhuma transação registrada para este período.</p>';
+                return;
+            }
+
+            transacoesFiltradas.sort((a, b) => new Date(b.data) - new Date(a.data)); 
+
+            const tabela = document.createElement('table');
+            tabela.className = 'lista-tabela-transacoes';
+            tabela.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Conta</th>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>`;
+            const tbody = tabela.querySelector('tbody');
+
+            transacoesFiltradas.forEach(t => {
+                const tr = tbody.insertRow();
+                tr.innerHTML = `
+                    <td>${formatarDataParaExibicao(t.data)}</td>
+                    <td>${t.descricao}</td>
+                    <td>${t.categoria}</td>
+                    <td>${t.conta || 'N/A'}</td>
+                    <td>${t.tipo.charAt(0).toUpperCase() + t.tipo.slice(1)}</td>
+                    <td class="${t.tipo === 'receita' ? 'valor-receita' : 'valor-despesa'}">
+                        ${t.tipo === 'despesa' ? '-' : ''}${formatarMoeda(t.valor)}
+                    </td>
+                    <td class="item-actions">
+                        <button onclick="abrirModalParaEditar(${t.id})" class="edit-btn">Editar</button>
+                        <button onclick="excluirTransacao(${t.id})" class="delete-btn">Excluir</button>
+                    </td>
+                `;
+            });
+            listaTransacoesContainer.appendChild(tabela);
+        }
+
+        
+        function abrirModalParaAdicionar() {
+            formTransacao.reset();
+            transacaoIdInput.value = '';
+            modalTransacaoTitulo.textContent = 'Adicionar Nova Transação';
+            
+            transacaoDataInput.value = new Date().toISOString().split('T')[0];
+            carregarContasParaSelect(); 
+            modalTransacao.style.display = 'flex';
+        }
+
+        window.abrirModalParaEditar = function(id) { 
+            const transacoes = carregarTransacoesDoStorage();
+            const transacao = transacoes.find(t => t.id === id);
+            if (!transacao) {
+                mostrarFeedback('Transação não encontrada.', 'error');
+                return;
+            }
+            formTransacao.reset();
+            carregarContasParaSelect(); 
+
+            transacaoIdInput.value = transacao.id;
+            transacaoDescricaoInput.value = transacao.descricao;
+            transacaoValorInput.value = transacao.valor;
+            transacaoTipoInput.value = transacao.tipo;
+            transacaoDataInput.value = formatarDataParaInput(transacao.data);
+            transacaoCategoriaInput.value = transacao.categoria;
+            transacaoContaInput.value = transacao.conta || ""; 
+
+            modalTransacaoTitulo.textContent = 'Editar Transação';
+            modalTransacao.style.display = 'flex';
+        }
+
+        function fecharModalTransacao() {
+            modalTransacao.style.display = 'none';
+        }
+
+        
+        formTransacao.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const id = transacaoIdInput.value ? parseInt(transacaoIdInput.value) : null;
+            const descricao = transacaoDescricaoInput.value.trim();
+            const valor = parseFloat(transacaoValorInput.value);
+            const tipo = transacaoTipoInput.value;
+            const data = transacaoDataInput.value;
+            const categoria = transacaoCategoriaInput.value;
+            const conta = transacaoContaInput.value;
+
+            if (!descricao || isNaN(valor) || valor <= 0 || !tipo || !data || !categoria || !conta) {
+                mostrarFeedback('Por favor, preencha todos os campos obrigatórios.', 'error');
+                return;
+            }
+
+            let transacoes = carregarTransacoesDoStorage();
+            if (id) { 
+                const index = transacoes.findIndex(t => t.id === id);
+                if (index > -1) {
+                    transacoes[index] = { ...transacoes[index], descricao, valor, tipo, data, categoria, conta };
+                    mostrarFeedback('Transação atualizada com sucesso!', 'success');
+                } else {
+                    mostrarFeedback('Erro ao atualizar: Transação não encontrada.', 'error');
+                    fecharModalTransacao();
+                    return;
+                }
+            } else { 
+                const novaTransacao = {
+                    id: Date.now(), 
+                    descricao, valor, tipo, data, categoria, conta
+                };
+                transacoes.push(novaTransacao);
+                mostrarFeedback('Transação adicionada com sucesso!', 'success');
+            }
+            salvarTransacoesNoStorage(transacoes);
+            renderizarTransacoes(filtroMesAnoInput.value);
+            fecharModalTransacao();
+        });
+
+        window.excluirTransacao = function(id) { 
+            if (confirm('Tem certeza que deseja excluir esta transação?')) {
+                let transacoes = carregarTransacoesDoStorage();
+                transacoes = transacoes.filter(t => t.id !== id);
+                salvarTransacoesNoStorage(transacoes);
+                renderizarTransacoes(filtroMesAnoInput.value);
+                mostrarFeedback('Transação excluída com sucesso.', 'success');
+            }
+        }
+        
+        
+        if (btnAbrirModalAdicionarTransacao) {
+            btnAbrirModalAdicionarTransacao.addEventListener('click', abrirModalParaAdicionar);
+        }
+        if (closeTransacaoModalBtn) {
+            closeTransacaoModalBtn.addEventListener('click', fecharModalTransacao);
+        }
+        if (btnCancelarModalTransacao) {
+            btnCancelarModalTransacao.addEventListener('click', fecharModalTransacao);
+        }
+        window.addEventListener('click', function(event) {
+            if (event.target === modalTransacao) {
+                fecharModalTransacao();
+            }
+        });
+
+        if (btnAplicarFiltro) {
+            btnAplicarFiltro.addEventListener('click', () => {
+                if (filtroMesAnoInput.value) {
+                    renderizarTransacoes(filtroMesAnoInput.value);
+                } else {
+                    mostrarFeedback('Por favor, selecione um mês/ano para filtrar.', 'error');
+                }
+            });
+        }
+        
+        if (btnLimparFiltro) {
+            btnLimparFiltro.addEventListener('click', () => {
+                const hoje = new Date();
+                const mesCorrente = String(hoje.getMonth() + 1).padStart(2, '0');
+                const anoCorrente = hoje.getFullYear();
+                filtroMesAnoInput.value = `${anoCorrente}-${mesCorrente}`;
+                renderizarTransacoes(filtroMesAnoInput.value);
+            });
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            protegerPagina();
+            
+            
+            const hoje = new Date();
+            const mesCorrente = String(hoje.getMonth() + 1).padStart(2, '0'); 
+            const anoCorrente = hoje.getFullYear();
+            filtroMesAnoInput.value = `${anoCorrente}-${mesCorrente}`;
+            
+            renderizarTransacoes(filtroMesAnoInput.value); 
+            carregarContasParaSelect(); 
+        });
+
+    </script>
+</body>
+</html>

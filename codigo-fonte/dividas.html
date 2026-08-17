@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dívidas - Planeja+</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="img/logo-planeja.png" alt="Logo Planeja+">
+            </div>
+            <nav>
+                <ul class="sidebar-menu">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="transacoes.html">Transações</a></li>
+                    <li><a href="contas_cartoes.html">Contas e Cartões</a></li>
+                    <li><a href="dividas.html" class="active">Dívidas</a></li>
+                    <li><a href="metas.html">Metas</a></li>
+                    <li><a href="educacao_financeira.html">Educação Financeira</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-icons">
+                    <a href="perfil.html" title="Perfil">👤</a>
+                    <a href="configuracoes.html" title="Configurações">⚙️</a>
+                </div>
+                <div class="sidebar-copyright">
+                    Planeja+<br> Copyright 2025
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Minhas Dívidas</h1>
+                 <button class="btn-adicionar" disabled title="Funcionalidade não implementada nesta versão">+ Adicionar Dívida</button>
+            </header>
+
+            <section class="lista-itens content-section">
+                 <h2>Acompanhamento de Dívidas</h2>
+                 
+                 <div class="item">
+                     <span>Financiamento Veículo - Banco ABC</span>
+                     <span>Saldo Devedor: R$ 12.500,00 (Exemplo)</span>
+                 </div>
+                 <div class="item">
+                     <span>Empréstimo Pessoal - Financeira XYZ</span>
+                     <span>Saldo Devedor: R$ 3.200,00 (Exemplo)</span>
+                 </div>
+                 <div class="empty-state" id="estadoVazioDividas" style="display: none;">
+                     <p>Nenhuma dívida cadastrada para acompanhamento.</p>
+                 </div>
+            </section>
+
+             <section class="content-section">
+                 <h2>Recursos para Quitação</h2>
+                 <p>Em breve, aqui você encontrará ferramentas e dicas para renegociar e quitar suas dívidas.</p>
+                 <ul>
+                    <li>Calculadora de Juros (Exemplo de recurso futuro)</li>
+                    <li>Modelos de Proposta de Renegociação (Exemplo de recurso futuro)</li>
+                 </ul>
+             </section>
+        </main>
+    </div>
+
+    <script>
+        
+        const CHAVE_SESSAO_USUARIO = 'planeja_usuario_logado';
+
+        function protegerPagina() {
+            if (!sessionStorage.getItem(CHAVE_SESSAO_USUARIO)) {
+                window.location.href = './index.html';
+            }
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            protegerPagina();
+
+            
+            const itensDividas = document.querySelectorAll('#secao-dividas .item');
+            const estadoVazioDividasEl = document.getElementById('estadoVazioDividas');
+            if (itensDividas.length === 0 && estadoVazioDividasEl) {
+           
+            }
+        });
+    </script>
+</body>
+</html>

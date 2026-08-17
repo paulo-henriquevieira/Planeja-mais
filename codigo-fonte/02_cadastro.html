@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Conta - Planeja+</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="auth-container">
+        <header>
+            <img src="img/logo-planeja.png" alt="Logo Planeja+" class="auth-logo">
+        </header>
+        <main>
+            <div class="auth-box">
+                <h2>Criar conta</h2>
+                <form id="cadastroForm">
+                    <div class="form-group">
+                        <label for="nome">Nome completo</label>
+                        <input type="text" id="nome" name="nome" placeholder="Seu nome completo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" name="email" placeholder="Seu melhor e-mail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" name="senha" placeholder="Crie uma senha forte" required>
+                    </div>
+                     <div class="form-group">
+                        <label for="confirmar_senha">Confirmar senha</label>
+                        <input type="password" id="confirmar_senha" name="confirmar_senha" placeholder="Confirme sua senha" required>
+                    </div>
+                    <button type="submit" class="btn-principal">Cadastrar</button>
+                </form>
+                <div class="auth-links">
+                     <a href="index.html">Já tenho uma conta</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        
+        const CHAVE_USUARIOS = 'planeja_usuarios';
+
+        const cadastroForm = document.getElementById('cadastroForm');
+
+        
+        function mostrarFeedback(mensagem, tipo = 'success') {
+            const feedbackAnterior = document.getElementById('feedback-temporario-planeja');
+            if (feedbackAnterior) {
+                feedbackAnterior.remove();
+            }
+
+            const divFeedback = document.createElement('div');
+            divFeedback.id = 'feedback-temporario-planeja';
+            divFeedback.textContent = mensagem;
+            divFeedback.style.backgroundColor = tipo === 'success' ? 'var(--cor-verde-receita)' : 'var(--cor-vermelho-despesa)';
+            
+            document.body.appendChild(divFeedback);
+            setTimeout(() => {
+                if (divFeedback.parentNode) {
+                    divFeedback.remove();
+                }
+            }, 3000);
+        }
+
+        if (cadastroForm) {
+            cadastroForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                const nomeInput = document.getElementById('nome');
+                const emailInput = document.getElementById('email');
+                const senhaInput = document.getElementById('senha');
+                const confirmarSenhaInput = document.getElementById('confirmar_senha');
+
+                const nome = nomeInput.value.trim();
+                const email = emailInput.value.trim();
+                const senha = senhaInput.value;
+                const confirmarSenha = confirmarSenhaInput.value;
+
+                if (!nome || !email || !senha || !confirmarSenha) {
+                    mostrarFeedback('Por favor, preencha todos os campos.', 'error');
+                    return;
+                }
+                if (senha !== confirmarSenha) {
+                    mostrarFeedback('As senhas não coincidem.', 'error');
+                    return;
+                }
+                
+                if (!email.includes('@') || !email.includes('.')) {
+                    mostrarFeedback('Por favor, insira um e-mail válido.', 'error');
+                    return;
+                }
+                
+                if (senha.length < 6) {
+                    mostrarFeedback('A senha deve ter pelo menos 6 caracteres.', 'error');
+                    return;
+                }
+
+
+                let usuarios = JSON.parse(localStorage.getItem(CHAVE_USUARIOS)) || [];
+                const usuarioExistente = usuarios.find(user => user.email === email);
+
+                if (usuarioExistente) {
+                    mostrarFeedback('Este e-mail já está cadastrado.', 'error');
+                    return;
+                }
+
+                usuarios.push({ nome: nome, email: email, senha: senha }); 
+                localStorage.setItem(CHAVE_USUARIOS, JSON.stringify(usuarios));
+
+                mostrarFeedback('Cadastro realizado com sucesso! Você será redirecionado para o login.', 'success');
+                
+                
+                cadastroForm.reset();
+
+                
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
